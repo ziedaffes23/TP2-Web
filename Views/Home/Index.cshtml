@@ -1,0 +1,257 @@
+﻿@model IEnumerable<LocationVoitures.Web.Models.Voiture>
+
+@{
+    ViewData["Title"] = "Accueil";
+    var totalVehicles = Model.Count();
+    var availableVehicles = Model.Count(v => v.EstDisponible);
+    var categories = Model
+        .Select(v => v.CategoryVoiture?.Libelle)
+        .Where(c => !string.IsNullOrWhiteSpace(c))
+        .Distinct()
+        .OrderBy(c => c)
+        .ToList();
+}
+
+<!-- Hero Section -->
+<section class="cr-hero py-5">
+    <div class="container py-lg-4">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-7">
+                <div class="cr-hero-badge mb-3">
+                    <i class="bi bi-stars text-warning"></i>
+                    <span>Agence Car Rent &bull; Projet réalisé par Zied Affes</span>
+                </div>
+                <h1 class="display-4 fw-bold text-white mb-3">
+                    Conduisez l'excellence, <span class="text-primary">réservez en un clic.</span>
+                </h1>
+                <p class="lead text-light opacity-75 mb-4">
+                    Citadines agiles, berlines élégantes, SUV familiaux ou utilitaires : explorez notre parc automobile
+                    et profitez de tarifs transparents en TND.
+                </p>
+                <div class="d-flex flex-wrap gap-3">
+                    <a href="#catalogue" class="btn cr-btn-primary btn-lg px-4 py-3">
+                        <i class="bi bi-compass me-2"></i>Explorer le catalogue
+                    </a>
+                    <a asp-controller="Voiture" asp-action="Index" class="btn btn-outline-light btn-lg px-4 py-3 rounded-3">
+                        <i class="bi bi-sliders me-2"></i>Gérer la flotte
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="cr-hero-stats">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="text-uppercase small fw-bold text-info letter-spacing-1">Aperçu du parc en direct</span>
+                        <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-50 px-2 py-1">
+                            <i class="bi bi-circle-fill me-1" style="font-size: 0.5rem;"></i>En ligne
+                        </span>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <div class="cr-stat-box">
+                                <div class="fs-2 fw-bold text-white">@totalVehicles</div>
+                                <div class="small text-light opacity-75">Véhicules au parc</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="cr-stat-box">
+                                <div class="fs-2 fw-bold text-success">@availableVehicles</div>
+                                <div class="small text-light opacity-75">Disponibles</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="cr-stat-box">
+                                <div class="fs-2 fw-bold text-warning">@categories.Count</div>
+                                <div class="small text-light opacity-75">Catégories</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="cr-stat-box">
+                                <div class="fs-2 fw-bold text-info">24/7</div>
+                                <div class="small text-light opacity-75">Support client</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Catalogue Section -->
+<section id="catalogue" class="py-5">
+    <div class="container">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+            <div>
+                <span class="text-primary fw-bold text-uppercase small">Notre flotte</span>
+                <h2 class="fw-bold mb-1">Catalogue des véhicules</h2>
+                <p class="text-muted mb-0">
+                    <span id="catalogueVisibleCount" class="fw-semibold text-dark">@totalVehicles</span> véhicule(s) affiché(s)
+                </p>
+            </div>
+            <div class="d-flex gap-2">
+                <a asp-controller="CategoryVoiture" asp-action="Index" class="btn btn-outline-secondary btn-sm rounded-3 px-3 py-2">
+                    <i class="bi bi-grid-1x2 me-1"></i> Voir les catégories
+                </a>
+            </div>
+        </div>
+
+        @if (!Model.Any())
+        {
+            <div class="cr-empty-state">
+                <div class="display-5 text-primary mb-3"><i class="bi bi-car-front"></i></div>
+                <h4 class="fw-bold mb-2">Aucun véhicule disponible pour le moment</h4>
+                <p class="text-muted mb-4">Revenez bientôt ou ajoutez votre premier véhicule dans la gestion de flotte.</p>
+                <a asp-controller="Voiture" asp-action="Create" class="btn cr-btn-primary px-4 py-2">
+                    <i class="bi bi-plus-lg me-1"></i> Ajouter un véhicule
+                </a>
+            </div>
+        }
+        else
+        {
+            <!-- Interactive Filter Bar -->
+            <div class="cr-filter-bar mb-4">
+                <div class="row g-3 align-items-center">
+                    <div class="col-lg-5">
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0"><i class="bi bi-search text-muted"></i></span>
+                            <input type="text" id="catalogueSearch" class="form-control border-start-0 bg-light"
+                                   placeholder="Rechercher par marque, modèle ou matricule..." />
+                        </div>
+                    </div>
+                    <div class="col-lg-5 d-flex flex-wrap gap-2">
+                        <button type="button" class="cr-filter-pill active" data-category-filter="all">Toutes</button>
+                        @foreach (var cat in categories)
+                        {
+                            <button type="button" class="cr-filter-pill" data-category-filter="@cat">@cat</button>
+                        }
+                    </div>
+                    <div class="col-lg-2 d-flex justify-content-lg-end">
+                        <div class="form-check form-switch mb-0">
+                            <input class="form-check-input" type="checkbox" role="switch" id="onlyAvailableSwitch" />
+                            <label class="form-check-label small fw-semibold" for="onlyAvailableSwitch">Disponibles</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Vehicle Grid -->
+            <div class="row g-4" id="catalogueGrid">
+                @foreach (var voiture in Model)
+                {
+                    var catLabel = voiture.CategoryVoiture?.Libelle ?? "Non catégorisée";
+                    var searchBlob = $"{voiture.Marque} {voiture.Modele} {voiture.Matricule} {catLabel} {voiture.Annee}";
+                    <div class="col-12 col-md-6 col-lg-4"
+                         data-vehicle-card
+                         data-search="@searchBlob"
+                         data-category="@catLabel"
+                         data-available="@(voiture.EstDisponible ? "true" : "false")">
+                        <div class="cr-card cr-vehicle-card h-100 d-flex flex-column">
+                            <div class="cr-vehicle-media">
+                                @if (!string.IsNullOrEmpty(voiture.CategoryVoiture?.ImageUrl))
+                                {
+                                    <img src="@voiture.CategoryVoiture.ImageUrl" alt="@voiture.Marque @voiture.Modele" />
+                                }
+                                else
+                                {
+                                    <div class="w-100 h-100 d-flex flex-column align-items-center justify-content-center text-muted">
+                                        <i class="bi bi-car-front fs-1 mb-1 opacity-50"></i>
+                                        <span class="small">Aperçu indisponible</span>
+                                    </div>
+                                }
+                                @if (voiture.EstDisponible)
+                                {
+                                    <span class="cr-vehicle-status cr-status-available">
+                                        <i class="bi bi-check-circle-fill me-1"></i>Disponible
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="cr-vehicle-status cr-status-rented">
+                                        <i class="bi bi-clock-fill me-1"></i>En location
+                                    </span>
+                                }
+                            </div>
+
+                            <div class="p-4 flex-grow-1 d-flex flex-column">
+                                <div class="mb-2">
+                                    <span class="cr-category-chip">
+                                        <i class="bi bi-tag-fill"></i>@catLabel
+                                    </span>
+                                </div>
+                                <h5 class="fw-bold mb-3">@voiture.Marque @voiture.Modele</h5>
+
+                                <div class="d-flex justify-content-between align-items-center py-2 px-3 rounded-3 bg-light mb-3 small">
+                                    <span class="text-muted">
+                                        <i class="bi bi-upc-scan me-1"></i>
+                                        <span class="font-monospace fw-semibold text-dark">@voiture.Matricule</span>
+                                    </span>
+                                    <span class="text-muted">
+                                        <i class="bi bi-calendar3 me-1"></i>@voiture.Annee
+                                    </span>
+                                </div>
+
+                                <div class="mt-auto pt-2 d-flex justify-content-between align-items-baseline border-top">
+                                    <div>
+                                        <span class="fs-4 fw-bold text-success">@voiture.PrixJour.ToString("N2")</span>
+                                        <span class="small text-muted fw-semibold">TND / jour</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="px-4 pb-4">
+                                @if (voiture.EstDisponible)
+                                {
+                                    <a asp-controller="Voiture" asp-action="Details" asp-route-id="@voiture.Id" class="btn cr-btn-primary w-100 py-2">
+                                        <i class="bi bi-calendar-check me-1"></i> Réserver ce véhicule
+                                    </a>
+                                }
+                                else
+                                {
+                                    <a asp-controller="Voiture" asp-action="Details" asp-route-id="@voiture.Id" class="btn btn-outline-secondary w-100 py-2 rounded-3">
+                                        <i class="bi bi-info-circle me-1"></i> Voir les détails
+                                    </a>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <div id="catalogueEmptyFilter" class="cr-empty-state mt-4 d-none">
+                <i class="bi bi-search fs-1 text-muted mb-2 d-block"></i>
+                <h5 class="fw-bold">Aucun véhicule ne correspond à votre recherche</h5>
+                <p class="text-muted mb-0">Essayez de modifier vos filtres ou votre mot-clé.</p>
+            </div>
+        }
+    </div>
+</section>
+
+<!-- Services & Attribution Strip -->
+<section class="py-5 bg-white border-top">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="p-4 rounded-4 bg-light h-100 border">
+                    <div class="text-primary fs-3 mb-2"><i class="bi bi-shield-check"></i></div>
+                    <h5 class="fw-bold">Flotte vérifiée</h5>
+                    <p class="text-muted small mb-0">Tous nos véhicules sont contrôlés et entretenus régulièrement pour votre sécurité.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="p-4 rounded-4 bg-light h-100 border">
+                    <div class="text-primary fs-3 mb-2"><i class="bi bi-cash-coin"></i></div>
+                    <h5 class="fw-bold">Tarifs transparents</h5>
+                    <p class="text-muted small mb-0">Prix journalier clair en TND sans frais cachés lors de votre réservation.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="p-4 rounded-4 bg-light h-100 border">
+                    <div class="text-warning fs-3 mb-2"><i class="bi bi-award-fill"></i></div>
+                    <h5 class="fw-bold">Conception Zied Affes</h5>
+                    <p class="text-muted small mb-0">Application ASP.NET Core 10 MVC développée et signée par <strong>Zied Affes</strong>.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

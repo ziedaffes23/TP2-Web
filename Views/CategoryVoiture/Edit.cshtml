@@ -1,0 +1,79 @@
+﻿@model LocationVoitures.Web.Models.CategoryVoiture
+
+@{
+    ViewData["Title"] = "Modifier la Catégorie #" + Model.Id;
+}
+
+<section class="cr-page-header">
+    <div class="container" style="max-width: 760px;">
+        <div class="cr-breadcrumb-pill">
+            <i class="bi bi-pencil-square"></i>
+            <span>Catégories de Voitures</span>
+        </div>
+        <h1 class="h2 fw-bold mb-1">Modifier : @Model.Libelle</h1>
+        <p class="text-light opacity-75 mb-0">Édition de la catégorie #@Model.Id</p>
+    </div>
+</section>
+
+<div class="container pb-5" style="max-width: 760px;">
+    <div class="cr-form-card">
+        <div class="cr-form-card-header cr-header-warning">
+            <h5 class="mb-0 fw-bold"><i class="bi bi-pencil-fill me-2"></i>Modifier la catégorie #@Model.Id</h5>
+        </div>
+        <div class="p-4 p-md-5">
+            <form asp-action="Edit" method="post" enctype="multipart/form-data">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-3"></div>
+
+                <input type="hidden" asp-for="Id" />
+                <input type="hidden" asp-for="ImageUrl" />
+
+                <div class="mb-3">
+                    <label asp-for="Libelle" class="form-label fw-semibold"></label>
+                    <input asp-for="Libelle" class="form-control cr-form-control" />
+                    <span asp-validation-for="Libelle" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Description" class="form-label fw-semibold"></label>
+                    <textarea asp-for="Description" class="form-control cr-form-control" rows="3"></textarea>
+                    <span asp-validation-for="Description" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-semibold">Photo actuelle :</label>
+                    <div class="mb-3">
+                        @if (!string.IsNullOrEmpty(Model.ImageUrl))
+                        {
+                            <div class="p-3 bg-light rounded-3 border d-inline-block">
+                                <img src="@Model.ImageUrl" alt="@Model.Libelle" class="rounded-3 shadow-sm" style="max-height: 150px;" />
+                                <small class="d-block text-muted mt-2 font-monospace">@Model.ImageUrl</small>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="alert alert-light border py-2 text-muted small">Aucune photo enregistrée pour le moment.</div>
+                        }
+                    </div>
+
+                    <label asp-for="ImageFile" class="form-label fw-semibold mt-1">Remplacer par une nouvelle photo (Optionnel) :</label>
+                    <input asp-for="ImageFile" type="file" class="form-control cr-form-control" accept="image/*" />
+                    <span asp-validation-for="ImageFile" class="text-danger small"></span>
+                    <small class="text-muted d-block mt-1">Laissez vide si vous souhaitez conserver l'image actuelle.</small>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                    <a asp-action="Index" class="btn btn-outline-secondary rounded-3 px-3">
+                        <i class="bi bi-arrow-left me-1"></i> Retour à la liste
+                    </a>
+                    <button type="submit" class="btn btn-warning fw-semibold rounded-3 px-4 py-2">
+                        <i class="bi bi-save me-1"></i> Mettre à jour
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

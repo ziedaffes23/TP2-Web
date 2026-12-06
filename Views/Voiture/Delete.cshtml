@@ -1,0 +1,46 @@
+﻿@model LocationVoitures.Web.Models.Voiture
+
+@{
+    ViewData["Title"] = "Supprimer le Véhicule #" + Model.Id;
+}
+
+<section class="cr-page-header">
+    <div class="container" style="max-width: 680px;">
+        <div class="cr-breadcrumb-pill">
+            <i class="bi bi-exclamation-triangle"></i>
+            <span>Flotte de Voitures</span>
+        </div>
+        <h1 class="h2 fw-bold mb-1">Retrait du véhicule #@Model.Id</h1>
+        <p class="text-light opacity-75 mb-0">Confirmation requise avant suppression définitive</p>
+    </div>
+</section>
+
+<div class="container pb-5" style="max-width: 680px;">
+    <div class="cr-form-card border-danger">
+        <div class="cr-form-card-header cr-header-danger">
+            <h5 class="mb-0 fw-bold"><i class="bi bi-exclamation-triangle-fill me-2"></i>Confirmation de suppression</h5>
+        </div>
+        <div class="p-4 p-md-5">
+            <p class="text-danger fw-bold fs-5 mb-3">Confirmez-vous la suppression de ce véhicule de la flotte ?</p>
+
+            <div class="p-3 bg-light rounded-3 border mb-4">
+                <h5 class="fw-bold mb-2 text-dark">@Model.Marque @Model.Modele</h5>
+                <div class="d-flex flex-wrap gap-2 align-items-center small">
+                    <span class="cr-matricule-chip">@Model.Matricule</span>
+                    <span class="cr-category-chip">@(Model.CategoryVoiture?.Libelle ?? "Sans catégorie")</span>
+                    <span class="fw-bold text-success ms-auto">@Model.PrixJour.ToString("N2") TND / jour</span>
+                </div>
+            </div>
+
+            <form asp-action="Delete" method="post">
+                <input type="hidden" asp-for="Id" />
+                <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                    <a asp-action="Index" class="btn btn-outline-secondary rounded-3 px-3">Annuler</a>
+                    <button type="submit" class="btn btn-danger rounded-3 px-4 py-2">
+                        <i class="bi bi-trash me-1"></i> Supprimer définitivement
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

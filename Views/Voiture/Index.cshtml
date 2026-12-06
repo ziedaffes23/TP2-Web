@@ -1,0 +1,143 @@
+﻿@model IEnumerable<LocationVoitures.Web.Models.Voiture>
+
+@{
+    ViewData["Title"] = "Flotte de Véhicules";
+    var totalCount = Model.Count();
+    var availableCount = Model.Count(v => v.EstDisponible);
+    var rentedCount = totalCount - availableCount;
+}
+
+<section class="cr-page-header">
+    <div class="container">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <div>
+                <div class="cr-breadcrumb-pill">
+                    <i class="bi bi-speedometer2"></i>
+                    <span>Gestion du parc</span>
+                </div>
+                <h1 class="h2 fw-bold mb-1">Flotte de Véhicules</h1>
+                <p class="text-light opacity-75 mb-0">Gestion complète du parc automobile et disponibilité en temps réel</p>
+            </div>
+            <a asp-action="Create" class="btn cr-btn-primary px-4 py-2">
+                <i class="bi bi-plus-lg me-1"></i> Ajouter un Véhicule
+            </a>
+        </div>
+    </div>
+</section>
+
+<div class="container pb-5">
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show rounded-3 shadow-sm border-0 mb-4" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>
+            <strong>Succès !</strong> @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="cr-card p-3 d-flex align-items-center justify-content-between">
+                <div>
+                    <span class="text-muted small d-block">Total véhicules</span>
+                    <span class="fs-4 fw-bold">@totalCount</span>
+                </div>
+                <span class="cr-brand-icon"><i class="bi bi-car-front-fill"></i></span>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="cr-card p-3 d-flex align-items-center justify-content-between">
+                <div>
+                    <span class="text-muted small d-block">Disponibles</span>
+                    <span class="fs-4 fw-bold text-success">@availableCount</span>
+                </div>
+                <span class="cr-brand-icon" style="background: linear-gradient(135deg, #10b981, #059669);"><i class="bi bi-check-lg"></i></span>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="cr-card p-3 d-flex align-items-center justify-content-between">
+                <div>
+                    <span class="text-muted small d-block">En location</span>
+                    <span class="fs-4 fw-bold text-danger">@rentedCount</span>
+                </div>
+                <span class="cr-brand-icon" style="background: linear-gradient(135deg, #ef4444, #dc2626);"><i class="bi bi-clock-history"></i></span>
+            </div>
+        </div>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="cr-empty-state">
+            <div class="display-5 text-primary mb-3"><i class="bi bi-car-front"></i></div>
+            <h4 class="fw-bold mb-2">Aucune voiture enregistrée dans le parc</h4>
+            <p class="text-muted mb-4">Ajoutez votre premier véhicule en l'associant à une catégorie existante.</p>
+            <a asp-action="Create" class="btn cr-btn-primary px-4 py-2">
+                <i class="bi bi-plus-lg me-1"></i> Ajouter une voiture
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="cr-table-wrap">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle cr-table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Véhicule</th>
+                            <th>Matricule</th>
+                            <th>Catégorie</th>
+                            <th>Année</th>
+                            <th>Tarif / Jour</th>
+                            <th>Disponibilité</th>
+                            <th style="width: 240px;" class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="fw-bold text-dark">@item.Marque @item.Modele</div>
+                                    <div class="small text-muted">ID #@item.Id</div>
+                                </td>
+                                <td><span class="cr-matricule-chip">@item.Matricule</span></td>
+                                <td>
+                                    <span class="cr-category-chip">
+                                        @(item.CategoryVoiture?.Libelle ?? "Non catégorisée")
+                                    </span>
+                                </td>
+                                <td class="text-muted fw-medium">@item.Annee</td>
+                                <td class="fw-bold text-success">@item.PrixJour.ToString("N2") TND</td>
+                                <td>
+                                    @if (item.EstDisponible)
+                                    {
+                                        <span class="badge rounded-pill bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-3 py-2">
+                                            <i class="bi bi-check-circle-fill me-1"></i>Disponible
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge rounded-pill bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 px-3 py-2">
+                                            <i class="bi bi-x-circle-fill me-1"></i>En location
+                                        </span>
+                                    }
+                                </td>
+                                <td class="text-end">
+                                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary rounded-3 me-1" title="Détails">
+                                        <i class="bi bi-eye"></i> Détails
+                                    </a>
+                                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-warning rounded-3 me-1" title="Modifier">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger rounded-3" title="Supprimer">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>

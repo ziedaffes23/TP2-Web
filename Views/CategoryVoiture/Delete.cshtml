@@ -1,0 +1,49 @@
+﻿@model LocationVoitures.Web.Models.CategoryVoiture
+
+@{
+    ViewData["Title"] = "Supprimer la Catégorie #" + Model.Id;
+}
+
+<section class="cr-page-header">
+    <div class="container" style="max-width: 680px;">
+        <div class="cr-breadcrumb-pill">
+            <i class="bi bi-exclamation-triangle"></i>
+            <span>Catégories de Voitures</span>
+        </div>
+        <h1 class="h2 fw-bold mb-1">Suppression de la catégorie #@Model.Id</h1>
+        <p class="text-light opacity-75 mb-0">Confirmation requise avant suppression définitive</p>
+    </div>
+</section>
+
+<div class="container pb-5" style="max-width: 680px;">
+    <div class="cr-form-card border-danger">
+        <div class="cr-form-card-header cr-header-danger">
+            <h5 class="mb-0 fw-bold"><i class="bi bi-exclamation-triangle-fill me-2"></i>Confirmation de suppression</h5>
+        </div>
+        <div class="p-4 p-md-5">
+            <p class="text-danger fw-bold fs-5 mb-2">Êtes-vous sûr de vouloir supprimer définitivement cette catégorie ?</p>
+            <p class="text-muted small mb-4">Cette action supprimera l'enregistrement de la base de données SQL Server ET effacera le fichier image physique correspondant sur le disque.</p>
+
+            <div class="d-flex gap-3 align-items-center p-3 bg-light rounded-3 border mb-4">
+                @if (!string.IsNullOrEmpty(Model.ImageUrl))
+                {
+                    <img src="@Model.ImageUrl" alt="@Model.Libelle" class="rounded-3 object-fit-cover shadow-sm" style="width: 100px; height: 70px;" />
+                }
+                <div>
+                    <h5 class="fw-bold mb-1 text-dark">@Model.Libelle</h5>
+                    <p class="text-muted mb-0 small">ID #@Model.Id — @(Model.Description ?? "Sans description")</p>
+                </div>
+            </div>
+
+            <form asp-action="Delete" method="post">
+                <input type="hidden" asp-for="Id" />
+                <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                    <a asp-action="Index" class="btn btn-outline-secondary rounded-3 px-3">Annuler</a>
+                    <button type="submit" class="btn btn-danger rounded-3 px-4 py-2">
+                        <i class="bi bi-trash me-1"></i> Confirmer la suppression
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

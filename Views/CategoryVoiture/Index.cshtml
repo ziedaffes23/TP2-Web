@@ -1,0 +1,101 @@
+﻿@model IEnumerable<LocationVoitures.Web.Models.CategoryVoiture>
+
+@{
+    ViewData["Title"] = "Gestion des Catégories de Véhicules";
+}
+
+<section class="cr-page-header">
+    <div class="container">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <div>
+                <div class="cr-breadcrumb-pill">
+                    <i class="bi bi-grid-1x2"></i>
+                    <span>Segments automobiles</span>
+                </div>
+                <h1 class="h2 fw-bold mb-1">Catégories de Voitures</h1>
+                <p class="text-light opacity-75 mb-0">Gestion du catalogue des segments automobiles de votre agence</p>
+            </div>
+            <a asp-action="Create" class="btn cr-btn-primary px-4 py-2">
+                <i class="bi bi-plus-lg me-1"></i> Nouvelle Catégorie
+            </a>
+        </div>
+    </div>
+</section>
+
+<div class="container pb-5">
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show rounded-3 shadow-sm border-0 mb-4" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>
+            <strong>Succès !</strong> @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (!Model.Any())
+    {
+        <div class="cr-empty-state">
+            <div class="display-5 text-primary mb-3"><i class="bi bi-grid-1x2"></i></div>
+            <h4 class="fw-bold mb-2">Aucune catégorie enregistrée</h4>
+            <p class="text-muted mb-4">Commencez par ajouter une nouvelle catégorie de véhicule pour organiser votre flotte.</p>
+            <a asp-action="Create" class="btn cr-btn-primary px-4 py-2">
+                <i class="bi bi-plus-lg me-1"></i> Ajouter ma première catégorie
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="cr-table-wrap">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle cr-table mb-0">
+                    <thead>
+                        <tr>
+                            <th style="width: 110px;">Aperçu</th>
+                            <th style="width: 80px;">ID</th>
+                            <th>Libellé</th>
+                            <th>Description</th>
+                            <th style="width: 220px;" class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>
+                                    @if (!string.IsNullOrEmpty(item.ImageUrl))
+                                    {
+                                        <img src="@item.ImageUrl" alt="@item.Libelle" class="rounded-3 object-fit-cover shadow-sm" style="width: 84px; height: 54px;" />
+                                    }
+                                    else
+                                    {
+                                        <div class="bg-light border rounded-3 d-flex align-items-center justify-content-center text-muted small" style="width: 84px; height: 54px;">
+                                            <i class="bi bi-image"></i>
+                                        </div>
+                                    }
+                                </td>
+                                <td class="fw-bold text-muted">#@item.Id</td>
+                                <td>
+                                    <span class="cr-category-chip fs-6">@item.Libelle</span>
+                                </td>
+                                <td class="text-muted">
+                                    @(string.IsNullOrEmpty(item.Description) ? "Aucune description fournie." : item.Description)
+                                </td>
+                                <td class="text-end">
+                                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary rounded-3 me-1" title="Détails">
+                                        <i class="bi bi-eye"></i> Détails
+                                    </a>
+                                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-warning rounded-3 me-1" title="Modifier">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger rounded-3" title="Supprimer">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>
